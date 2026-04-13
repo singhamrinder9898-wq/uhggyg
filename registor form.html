@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity | Join the Divine Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ffcc80;
+            --accent: #f39c12;
+            --bg: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at bottom left, #1e293b, #0f172a);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* --- Registration Container --- */
+        .reg-container { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(25px); 
+            padding: 45px; 
+            border-radius: 28px; 
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--glass-border); 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .logo-area { text-align: center; margin-bottom: 35px; }
+        .logo-area i { font-size: 40px; color: var(--primary); margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(255, 204, 128, 0.3)); }
+        .logo-area h2 { font-size: 28px; font-weight: 700; color: white; }
+        .logo-area p { color: #94a3b8; font-size: 14px; margin-top: 5px; }
+
+        /* --- Form Grid --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: span 2; }
+
+        .input-group { position: relative; margin-bottom: 5px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: var(--primary); margin: 10px 0 5px 5px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        input, select { 
+            width: 100%; 
+            padding: 14px 15px;
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 12px; 
+            color: white; 
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.1); outline: none; box-shadow: 0 0 15px rgba(255, 204, 128, 0.1); }
+        select option { background: #1e293b; color: white; }
+
+        /* --- Submit Button --- */
+        .btn-reg { 
+            width: 100%; 
+            padding: 18px; 
+            margin-top: 35px;
+            background: linear-gradient(135deg, #ffcc80, #f39c12); 
+            color: #000; 
+            border: none; 
+            border-radius: 14px; 
+            font-weight: 700; 
+            font-size: 16px; 
+            cursor: pointer; 
+            transition: 0.4s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-reg:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(243, 156, 18, 0.3); filter: brightness(1.1); }
+
+        .footer-text { text-align: center; margin-top: 25px; font-size: 14px; color: #94a3b8; }
+        .footer-text a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        /* Staggered Animation */
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(40px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="reg-container">
+    <div class="logo-area">
+        <i class="fa-solid fa-hands-praying"></i>
+        <h2>Join Unity</h2>
+        <p>Register as a verified spiritual provider</p>
+    </div>
+
+    <form id="providerForm">
+        <div class="form-grid">
+            <div class="input-group full-width">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="E.g. Father John / Pandit Ji" required>
+            </div>
+            
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="priest@example.com" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="input-group">
+                <label>WhatsApp Phone</label>
+                <input type="tel" id="phone" placeholder="+91 98765..." required>
+            </div>
+
+            <div class="input-group">
+                <label>Religion</label>
+                <select id="religion" required>
+                    <option value="" disabled selected>Select</option>
+                    <option value="Hindu">Hinduism</option>
+                    <option value="Sikh">Sikhism</option>
+                    <option value="Islam">Islam</option>
+                    <option value="Christianity">Christianity</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>City</label>
+                <input type="text" id="city" placeholder="Ludhiana" required>
+            </div>
+
+            <div class="input-group">
+                <label>YouTube (Optional)</label>
+                <input type="url" id="youtube" placeholder="Video Link">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-reg" id="submitBtn">
+            Create Divine Account <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </form>
+
+    <div class="footer-text">
+        Already registered? <a href="provider-login.html">Sign In</a>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    document.getElementById("providerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.innerHTML = 'Registering... <i class="fa-solid fa-spinner fa-spin"></i>';
+        btn.disabled = true;
+
+        const nameValue = document.getElementById("name").value;
+        const emailValue = document.getElementById("email").value;
+        const passValue = document.getElementById("password").value;
+
+        try {
+            // 1. Create User in Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, emailValue, passValue);
+            
+            // 2. Save Profile to Firestore
+            await addDoc(collection(db, "priests"), {
+                uid: userCredential.user.uid,
+                name: nameValue,
+                email: emailValue,
+                phone: document.getElementById("phone").value,
+                religion: document.getElementById("religion").value,
+                city: document.getElementById("city").value,
+                youtube: document.getElementById("youtube").value,
+                joinedAt: new Date()
+            });
+
+            // 3. Store name for Dashboard welcome
+            localStorage.setItem("providerName", nameValue);
+
+            alert("✅ Registration Successful!");
+            window.location.href = "provider-login.html"; 
+        } catch (err) {
+            alert("❌ Error: " + err.message);
+            btn.innerHTML = 'Create Divine Account <i class="fa-solid fa-arrow-right"></i>';
+            btn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

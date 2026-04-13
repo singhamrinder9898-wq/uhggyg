@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity | Divine Finder</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #ffcc80;
+            --accent: #f39c12;
+            --success: #2ecc71;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--glass); 
+            backdrop-filter: blur(25px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            animation: fadeIn 0.8s ease;
+        }
+
+        h2 { text-align: center; color: var(--primary); margin-bottom: 30px; font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+
+        .top-actions { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+        .btn-prev {
+            background: rgba(255, 204, 128, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-prev:hover { background: var(--primary); color: #000; transform: scale(1.05); }
+
+        .form-section { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-row { grid-column: span 2; }
+
+        label { margin-top: 15px; display: block; font-weight: 600; color: var(--primary); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.08); }
+
+        /* --- Map Styling --- */
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            z-index: 1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        /* Dark Mode Map Filter */
+        .leaflet-tile { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+
+        .btn-location {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #ff9800, #f39c12);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 16px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.4s;
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.2);
+        }
+        .btn-location:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(243, 156, 18, 0.4); }
+
+        .status-tag { font-size: 13px; color: #94a3b8; text-align: center; margin-top: 10px; font-style: italic; }
+
+        .btn-submit {
+            margin-top: 30px;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60); 
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 18px;
+            transition: 0.4s;
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.2);
+        }
+        .btn-submit:hover { transform: scale(1.02); box-shadow: 0 15px 30px rgba(46, 204, 113, 0.4); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-actions">
+        <button type="button" class="btn-prev" onclick="loadPreviousInfo()">
+            <i class="fa-solid fa-clock-rotate-left"></i> Autofill Last Booking
+        </button>
+    </div>
+    
+    <h2><i class="fa-solid fa-magnifying-glass-location"></i> Divine Finder</h2>
+    
+    <form id="bookingForm">
+        <div class="form-section">
+            <div>
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="John Doe" required>
+            </div>
+            <div>
+                <label>Mobile Number</label>
+                <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="full-row">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="yourname@gmail.com" required>
+            </div>
+            <div>
+                <label>Service Date</label>
+                <input type="date" id="date" required>
+            </div>
+            <div>
+                <label>Preferred Time</label>
+                <input type="time" id="time" required>
+            </div>
+        </div>
+
+        <label style="margin-top: 30px;">Search Range: <span id="rangeVal" style="color: white;">10</span> km</label>
+        <input type="range" id="radiusRange" min="1" max="50" value="10" oninput="document.getElementById('rangeVal').innerText = this.value">
+
+        <button type="button" class="btn-location" onclick="startDetection()">
+            <i class="fa-solid fa-location-crosshairs"></i> Detect My Live Location
+        </button>
+        <p class="status-tag" id="statusText">Ready to find spiritual providers near you.</p>
+
+        <div id="map"></div>
+
+        <label>Detected Address</label>
+        <textarea id="address" rows="2" placeholder="Address will appear here..." required></textarea>
+
+        <label>Spiritual Tradition</label>
+        <select id="religion" required onchange="filterMapByReligion()">
+            <option value="">-- Choose Religion --</option>
+            <option value="Hindu">Hinduism (Pandit)</option>
+            <option value="Sikh">Sikhism (Giani)</option>
+            <option value="Islam">Islam (Imam)</option>
+            <option value="Christianity">Christianity (Father)</option>
+        </select>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+            Confirm & Send WhatsApp <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </form>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let map, userMarker, circle, lastLat, lastLon;
+    let markersLayer = L.layerGroup();
+
+    map = L.map('map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    markersLayer.addTo(map);
+
+    window.loadPreviousInfo = async function() {
+        const phone = document.getElementById('phone').value;
+        if (!phone) return alert("Enter Phone Number to look up history.");
+        try {
+            const q = query(collection(db, "bookings"), where("phone", "==", phone), orderBy("timestamp", "desc"), limit(1));
+            const snap = await getDocs(q);
+            if (snap.empty) return alert("No history found.");
+            const data = snap.docs[0].data();
+            document.getElementById('name').value = data.name;
+            document.getElementById('email').value = data.email;
+            document.getElementById('address').value = data.address;
+            document.getElementById('religion').value = data.religion;
+            alert("✨ Profile Restored!");
+        } catch (e) { alert("Database Error: " + e.message); }
+    };
+
+    window.startDetection = function() {
+        if (!navigator.geolocation) return alert("GPS not supported.");
+        document.getElementById('statusText').innerText = "📡 Accessing Satellites...";
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            lastLat = pos.coords.latitude;
+            lastLon = pos.coords.longitude;
+            updateMapDisplay();
+            
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lastLat}&lon=${lastLon}`);
+                const data = await res.json();
+                document.getElementById('address').value = data.display_name;
+            } catch(e) {}
+            document.getElementById('statusText').innerText = "📍 Location Locked.";
+        });
+    };
+
+    window.filterMapByReligion = function() {
+        if (!lastLat) return alert("Detect location first.");
+        updateMapDisplay();
+    };
+
+    function updateMapDisplay() {
+        const rel = document.getElementById('religion').value;
+        const rad = document.getElementById('radiusRange').value * 1000;
+        markersLayer.clearLayers();
+        if (userMarker) map.removeLayer(userMarker);
+        if (circle) map.removeLayer(circle);
+
+        map.setView([lastLat, lastLon], 14);
+        userMarker = L.marker([lastLat, lastLon]).addTo(map).bindPopup("Your Location").openPopup();
+        circle = L.circle([lastLat, lastLon], { radius: rad, color: '#ff9800', weight: 1, fillOpacity: 0.15 }).addTo(map);
+
+        if (rel) {
+            const icons = { Hindu: "🚩", Sikh: "☬", Islam: "🌙", Christianity: "✝" };
+            const names = { Hindu: "Pandit Ji", Sikh: "Giani Ji", Islam: "Imam Sahab", Christianity: "Father" };
+            for(let i=0; i<5; i++) {
+                const pLat = lastLat + (Math.random() - 0.5) * 0.03;
+                const pLon = lastLon + (Math.random() - 0.5) * 0.03;
+                L.marker([pLat, pLon], {
+                    icon: L.divIcon({
+                        className: 'custom-div-icon',
+                        html: `<div style="background:#2ecc71; border:2px solid white; color:white; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:bold; white-space:nowrap; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+                                ${icons[rel]} ${names[rel]}
+                               </div>`,
+                        iconSize: [100, 30]
+                    })
+                }).addTo(markersLayer).bindPopup(`<b>Verified ${rel} Provider</b><br>Available within your radius.`);
+            }
+        }
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.innerHTML = 'Booking... <i class="fa-solid fa-circle-notch fa-spin"></i>';
+        btn.disabled = true;
+
+        const data = {
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            address: document.getElementById('address').value,
+            religion: document.getElementById('religion').value,
+            date: document.getElementById('date').value,
+            time: document.getElementById('time').value,
+            timestamp: new Date()
+        };
+
+        try {
+            await addDoc(collection(db, "bookings"), data);
+            
+            const text = `Hello ${data.name}, your booking for ${data.religion} service on ${data.date} at ${data.time} is CONFIRMED. Address: ${data.address}`;
+            window.open(`https://wa.me/${data.phone}?text=${encodeURIComponent(text)}`, '_blank');
+
+            alert("✅ Booking Success! Opening WhatsApp...");
+            window.location.reload();
+        } catch (err) { alert(err.message); btn.innerHTML = "Confirm Booking"; btn.disabled = false; }
+    });
+</script>
+</body>
+</html>

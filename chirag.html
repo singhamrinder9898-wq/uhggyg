@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiritual Services | Unity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script type="module">
+        
+    </script>
+    <style>
+        :root {
+            --hindu: #ff9800;
+            --sikh: #ffcc00;
+            --islam: #2ecc71;
+            --christian: #3498db;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+
+        body {
+            background: #0f172a; /* Deep Midnight Blue */
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(51, 65, 85, 0.3) 0%, rgba(15, 23, 42, 1) 100%);
+            z-index: -1;
+        }
+
+        header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--hindu); }
+
+        nav a { text-decoration: none; color: #cbd5e1; margin-left: 25px; transition: 0.3s; font-size: 14px; }
+        nav a:hover { color: white; text-shadow: 0 0 10px white; }
+
+        .hero { text-align: center; padding: 100px 20px 60px; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 15px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+        }
+
+        .card:hover { transform: translateY(-15px); background: rgba(255, 255, 255, 0.08); border-color: rgba(255,255,255,0.3); }
+
+        /* Color Variations */
+        .hindu::before { background: var(--hindu); }
+        .hindu:hover { box-shadow: 0 20px 40px rgba(255, 152, 0, 0.2); }
+        
+        .sikh::before { background: var(--sikh); }
+        .sikh:hover { box-shadow: 0 20px 40px rgba(255, 204, 0, 0.2); }
+
+        .islam::before { background: var(--islam); }
+        .islam:hover { box-shadow: 0 20px 40px rgba(46, 204, 113, 0.2); }
+
+        .christian::before { background: var(--christian); }
+        .christian:hover { box-shadow: 0 20px 40px rgba(52, 152, 219, 0.2); }
+
+        .card i { font-size: 50px; display: block; margin-bottom: 20px; }
+        .card h2 { margin-bottom: 15px; font-weight: 600; }
+        .card p { color: #94a3b8; font-size: 14px; margin-bottom: 25px; }
+
+        .btn-book {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .hindu .btn-book { background: linear-gradient(135deg, #ff9800, #f39c12); }
+        .sikh .btn-book { background: linear-gradient(135deg, #f1c40f, #d4ac0d); }
+        .islam .btn-book { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .christian .btn-book { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+        .btn-book:hover { transform: scale(1.1); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        footer { text-align: center; padding: 50px; color: #64748b; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <header>
+        <div class="logo">🕊️ Priest Services</div>
+        <nav>
+            <a href="chirag.html">Home</a>
+            <a href="about os.html">About</a>
+            <a href="registor form.html">Become a Provider</a>
+
+           
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Connect with the Divine</h1>
+        <p>Book authentic spiritual services from verified priests across all faiths.</p>
+    </section>
+
+    <div class="services-grid">
+        <div class="card hindu">
+            <i>🕉️</i>
+            <h2>Hinduism</h2>
+            <p>Traditional Puja, Havan, and Vedic rituals performed by experienced Pandit Jis.</p>
+            <button class="btn-book" onclick="book('Hindu')">Explore Services</button>
+        </div>
+
+        <div class="card sikh">
+            <i>☬</i>
+            <h2>Sikhism</h2>
+            <p>Path, Kirtan, and Anand Karaj services conducted by devout Granthis.</p>
+            <button class="btn-book" onclick="book('Sikh')">Explore Services</button>
+        </div>
+
+        <div class="card islam">
+            <i>☪️</i>
+            <h2>Islam</h2>
+            <p>Nikah ceremonies and spiritual guidance by qualified Maulvis.</p>
+            <button class="btn-book" onclick="book('Islam')">Explore Services</button>
+        </div>
+
+        <div class="card christian">
+            <i>✝️</i>
+            <h2>Christianity</h2>
+            <p>Baptism, Wedding, and Prayer services led by ordained Priests.</p>
+            <button class="btn-book" onclick="book('Christianity')">Explore Services</button>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Spiritual Unity Platform | Connecting Faiths
+    </footer>
+
+    <script>
+        function book(religion) {
+            window.location.href = `Form.html?rel=${religion}`;
+        }
+    </script>
+  
+</div>
+</body>
+
+</html>

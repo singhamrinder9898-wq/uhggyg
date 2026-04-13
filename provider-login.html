@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity | Divine Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ffcc80;
+            --accent: #f39c12;
+            --bg: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* For background animations */
+        }
+
+        /* Animated Background Elements (Optional, for extra 'jaw-drop') */
+        body::before, body::after {
+            content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%; opacity: 0.15;
+        }
+        body::before { background: var(--primary); top: -100px; left: -100px; filter: blur(70px); }
+        body::after { background: var(--accent); bottom: -100px; right: -100px; filter: blur(70px); }
+
+        /* --- Login Container (Glassmorphism) --- */
+        .login-container { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(25px); 
+            padding: 50px 40px; 
+            border-radius: 24px; 
+            width: 400px;
+            max-width: 90%;
+            border: 1px solid var(--glass-border); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: fadeInScale 0.8s ease forwards;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo { font-size: 28px; font-weight: 700; color: var(--primary); text-align: center; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        h2 { text-align: center; font-size: 22px; color: #94a3b8; font-weight: 500; margin-bottom: 40px; }
+
+        /* --- Input Fields --- */
+        .input-group { position: relative; margin-bottom: 25px; }
+        .input-group i { position: absolute; left: 15px; top: 18px; color: #94a3b8; font-size: 18px; transition: 0.3s; }
+        
+        input { 
+            width: 100%; 
+            padding: 18px 15px 18px 50px; /* Extra left padding for the icon */
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 12px; 
+            color: white; 
+            font-size: 15px;
+            outline: none; 
+            transition: 0.3s ease;
+        }
+        input:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 10px rgba(255, 204, 128, 0.2); }
+        input:focus + i { color: var(--primary); }
+
+        /* Placeholder color */
+        ::placeholder { color: #64748b; }
+
+        /* --- Login Button --- */
+        .login-btn { 
+            width: 100%; 
+            padding: 18px; 
+            background: linear-gradient(135deg, #ffcc80, #f39c12); 
+            color: #000; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            font-size: 16px; 
+            cursor: pointer; 
+            transition: 0.3s ease; 
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.2);
+        }
+        .login-btn:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 25px rgba(243, 156, 18, 0.4); 
+            filter: brightness(1.1);
+        }
+        .login-btn:disabled { background: #64748b; opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* --- Links --- */
+        .links { text-align: center; margin-top: 30px; font-size: 14px; color: #94a3b8; }
+        .links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .links a:hover { color: white; text-decoration: underline; }
+
+        /* Animations */
+        @keyframes fadeInScale { 
+            from { opacity: 0; transform: translateY(20px) scale(0.95); } 
+            to { opacity: 1; transform: translateY(0) scale(1); } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="logo"><i class="fa-solid fa-hands-praying"></i> Unity</div>
+    <h2>Access Divine Portal</h2>
+    <form id="loginForm">
+        <div class="input-group">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="email" placeholder="email@example.com" required>
+        
+        </div>
+        <div class="input-group">
+            <i class="fa-solid fa-key"></i>
+            <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="loginBtn" class="login-btn">Secure Login <i class="fa-solid fa-right-to-bracket"></i></button>
+    </form>
+    <div class="links">
+        <p>New provider? <a href="provider-register.html">Register here</a></p>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginBtn.innerHTML = 'Connecting... <i class="fa-solid fa-spinner fa-spin"></i>';
+        loginBtn.disabled = true;
+
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+            // Optional: You could save the email in localstorage for the dashboard
+            // localStorage.setItem("providerName", userCredential.user.email);
+            window.location.href = "provider-dashboard.html";
+        } catch (err) {
+            alert("❌ Login Failed: " + err.message);
+            loginBtn.innerHTML = 'Secure Login <i class="fa-solid fa-right-to-bracket"></i>';
+            loginBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

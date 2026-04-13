@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Provider Portal | Sacred Services</title>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: white; padding: 40px; text-align: center; }
+        .card { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); padding: 30px; border-radius: 20px; max-width: 500px; margin: auto; border: 1px solid rgba(255,255,255,0.1); }
+        .input-group { position: relative; width: 90%; margin: 15px auto; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-size: 0.9em; color: #38bdf8; }
+        input, select { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #1e293b; color: white; box-sizing: border-box; }
+        .toggle-pass { position: absolute; right: 10px; bottom: 10px; cursor: pointer; color: #38bdf8; font-size: 0.7em; font-weight: bold; }
+        button { width: 90%; padding: 12px; background: #38bdf8; border: none; cursor: pointer; font-weight: bold; border-radius: 8px; color: #0f172a; margin-top: 20px; }
+        table { width: 100%; margin-top: 30px; border-collapse: collapse; background: rgba(0,0,0,0.2); }
+        th, td { padding: 12px; border-bottom: 1px solid #334155; text-align: left; font-size: 0.9em; }
+        th { color: #38bdf8; }
+    </style>
+</head>
+<body>
+
+<div id="login-section" class="card">
+    <h1>Service Provider Login</h1>
+    
+    <div class="input-group">
+        <label>Your Faith</label>
+        <select id="religion">
+            <option value="" disabled selected>Select Religion</option>
+            <option value="Hindu">Hinduism (Pandit)</option>
+            <option value="Sikh">Sikhism (Granthi)</option>
+            <option value="Islam">Islam (Maulvi)</option>
+            <option value="Christianity">Christianity (Priest)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="email@example.com">
+    </div>
+
+    <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+        <span class="toggle-pass" id="toggleText" onclick="togglePassword()">VIEW</span>
+    </div>
+
+    <button onclick="login()">Open Dashboard</button>
+</div>
+
+<div id="dashboard-section" style="display:none;" class="card">
+    <h2 id="welcome-msg"></h2>
+    <p>Faith assignments for: <b id="rel-display" style="color:#38bdf8"></b></p>
+    <table id="booking-table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody id="booking-list"></tbody>
+    </table>
+    <br>
+    <button onclick="location.reload()" style="background: #ef4444; color: white;">Logout</button>
+</div>
+
+<script>
+    function togglePassword() {
+        const passInput = document.getElementById('password');
+        const toggleText = document.getElementById('toggleText');
+        if (passInput.type === "password") {
+            passInput.type = "text";
+            toggleText.innerText = "HIDE";
+        } else {
+            passInput.type = "password";
+            toggleText.innerText = "VIEW";
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const religion = document.getElementById('religion').value;
+
+        if(!religion) return alert("Please select your religion first.");
+
+        try {
+            const response = await fetch('http://localhost:5000/api/provider-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, religion })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('dashboard-section').style.display = 'block';
+                document.getElementById('welcome-msg').innerText = `Welcome, ${data.name}`;
+                document.getElementById('rel-display').innerText = data.religion;
+
+                const list = document.getElementById('booking-list');
+                list.innerHTML = data.bookings.length ? "" : "<tr><td colspan='3' style='text-align:center'>No active bookings.</td></tr>";
+
+                data.bookings.forEach(b => {
+                    list.innerHTML += `<tr>
+                        <td>${b.name}</td>
+                        <td>${new Date(b.booking_date).toLocaleDateString()}</td>
+                        <td>${b.address}</td>
+                    </tr>`;
+                });
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert("Server is not responding. Run 'node server.js' first!");
+        }
+    }
+</script>
+</body>
+</html>

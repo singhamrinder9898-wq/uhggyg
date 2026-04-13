@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Registration | Unity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; color: white; }
+        .container { width: 100%; max-width: 450px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); padding: 35px; border-radius: 25px; border: 1px solid rgba(255, 255, 255, 0.2); }
+        h2 { text-align: center; color: #ffcc80; margin-bottom: 5px; font-size: 26px; }
+        label { display: block; margin-top: 15px; font-size: 13px; font-weight: 500; color: #ffcc80; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.05); color: white; outline: none; }
+        .btn-reg { width: 100%; padding: 15px; margin-top: 30px; border: none; border-radius: 12px; background: linear-gradient(135deg, #ffcc80, #f39c12); color: #000; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🙏 Provider Registration</h2>
+    <form id="providerForm">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Pandit / Giani / Imam / Father Name" required>
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="email@example.com" required>
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" required>
+        <label>Religion</label>
+        <select id="religion" required>
+            <option value="Hindu">Hinduism</option>
+            <option value="Sikh">Sikhism</option>
+            <option value="Islam">Islam</option>
+            <option value="Christianity">Christianity</option>
+        </select>
+        <label>City</label>
+        <input type="text" id="city" placeholder="Your current city" required>
+        <button type="submit" class="btn-reg" id="submitBtn">Create Account</button>
+    </form>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    document.getElementById("providerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.innerText = "Registering...";
+        btn.disabled = true;
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email.value, password.value);
+            await setDoc(doc(db, "priests", userCredential.user.uid), {
+                name: name.value,
+                email: email.value,
+                religion: religion.value,
+                city: city.value,
+                joinedAt: new Date()
+            });
+            alert("✅ Success!");
+            window.location.href = "provider-login.html";
+        } catch (err) {
+            alert("❌ Error: " + err.message);
+            btn.disabled = false;
+            btn.innerText = "Create Account";
+        }
+    });
+</script>
+</body>
+</html>

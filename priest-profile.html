@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Verify Priest | Spiritual Unity</title>
+    <style>
+        .profile-card {
+            max-width: 600px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #ff9800;
+            color: white;
+            text-align: center;
+        }
+        .verified-badge { color: #2ecc71; font-weight: bold; font-size: 20px; }
+        .yt-link { color: #ff0000; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body style="background: #0f172a; font-family: 'Poppins', sans-serif;">
+
+<div class="profile-card" id="profileCard">
+    <p>Loading Priest Profile...</p>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    // Use your existing firebaseConfig
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadProfile() {
+        // Get the ID from the URL: priest-profile.html?id=PRIEST-12345
+        const params = new URLSearchParams(window.location.search);
+        const pid = params.get('id');
+
+        const q = query(collection(db, "providers"), where("profileId", "==", pid));
+        const querySnapshot = await getDocs(q);
+
+        const card = document.getElementById('profileCard');
+
+        if (!querySnapshot.empty) {
+            const data = querySnapshot.docs[0].data();
+            card.innerHTML = `
+                <div class="verified-badge">✓ Verified Priest</div>
+                <h2>${data.name}</h2>
+                <p><strong>ID:</strong> ${data.profileId}</p>
+                <p><strong>Religion:</strong> ${data.religion}</p>
+                <p><strong>Experience:</strong> Registered since ${data.createdAt.toDate().toDateString()}</p>
+                <p><strong>Location:</strong> ${data.city}</p>
+                <hr>
+                <p>Watch Rituals: <a href="${data.link}" class="yt-link" target="_blank">YouTube Channel</a></p>
+                <button onclick="window.location.href='Form.html'" style="padding:10px 20px; background:#ff9800; border:none; border-radius:5px; color:white; cursor:pointer;">Book This Priest</button>
+            `;
+        } else {
+            card.innerHTML = "<h3>❌ Invalid ID. Priest not found.</h3>";
+        }
+    }
+    loadProfile();
+</script>
+</body>
+</html>

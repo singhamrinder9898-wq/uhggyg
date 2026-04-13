@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Priest Information Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .form-container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .output {
+      margin-top: 20px;
+      background: #eef;
+      padding: 10px;
+      border-radius: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Priest Information</h2>
+  <form id="priestForm">
+
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Age</label>
+    <input type="number" id="age" required>
+
+    <label>Religion</label>
+    <select id="religion">
+      <option>Hindu</option>
+      <option>Christian</option>
+      <option>Sikh</option>
+      <option>Muslim</option>
+      <option>Other</option>
+    </select>
+
+    <label>Years of Experience</label>
+    <input type="number" id="experience" required>
+
+    <label>Temple / Church Name</label>
+    <input type="text" id="place">
+
+    <label>Contact Number</label>
+    <input type="tel" id="contact">
+
+    <label>Address</label>
+    <textarea id="address"></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="output" id="output"></div>
+</div>
+
+<script>
+  document.getElementById("priestForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const religion = document.getElementById("religion").value;
+    const experience = document.getElementById("experience").value;
+    const place = document.getElementById("place").value;
+    const contact = document.getElementById("contact").value;
+    const address = document.getElementById("address").value;
+
+    const outputDiv = document.getElementById("output");
+    outputDiv.style.display = "block";
+
+    outputDiv.innerHTML = `
+      <h3>Submitted Information</h3>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Age:</strong> ${age}</p>
+      <p><strong>Religion:</strong> ${religion}</p>
+      <p><strong>Experience:</strong> ${experience} years</p>
+      <p><strong>Place:</strong> ${place}</p>
+      <p><strong>Contact:</strong> ${contact}</p>
+      <p><strong>Address:</strong> ${address}</p>
+    `;
+  });
+</script>
+
+</body>
+</html>

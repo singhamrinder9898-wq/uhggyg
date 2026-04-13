@@ -1,0 +1,134 @@
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let map, userMarker, circle, lastLat, lastLon;
+    let markersLayer = L.layerGroup();
+    let selectedProvider = ""; // CRITICAL: This stores your map selection
+
+    // Initialize Map
+    map = L.map('map').setView([30.9010, 75.8573], 13); // Centered near Ludhiana
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    markersLayer.addTo(map);
+
+    // --- 1. Detect Location ---
+    window.startDetection = function() {
+        if (!navigator.geolocation) return alert("GPS not supported.");
+        document.getElementById('statusText').innerHTML = '📡 Locating...';
+        
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            lastLat = pos.coords.latitude;
+            lastLon = pos.coords.longitude;
+            updateMapDisplay();
+            
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lastLat}&lon=${lastLon}`);
+                const data = await res.json();
+                document.getElementById('address').value = data.display_name;
+            } catch(e) { console.log("Geocode error"); }
+            
+            document.getElementById('statusText').innerHTML = '📍 Location Locked. <b>Click a provider label on the map to select!</b>';
+        });
+    };
+
+    // --- 2. Update Map & Selection Logic ---
+    window.filterMapByReligion = function() {
+        if (!lastLat) return alert("Please Detect Location first!");
+        updateMapDisplay();
+    };
+
+    function updateMapDisplay() {
+        const rel = document.getElementById('religion').value;
+        const rad = document.getElementById('radiusRange').value * 1000;
+        
+        markersLayer.clearLayers();
+        if (userMarker) map.removeLayer(userMarker);
+        if (circle) map.removeLayer(circle);
+
+        map.setView([lastLat, lastLon], 14);
+        userMarker = L.marker([lastLat, lastLon]).addTo(map).bindPopup("You are here");
+        circle = L.circle([lastLat, lastLon], { radius: rad, color: '#ff9800', weight: 1, fillOpacity: 0.15 }).addTo(map);
+
+        if (rel) {
+            const names = { Hindu: "Pandit", Sikh: "Giani", Islam: "Imam", Christianity: "Father" };
+            const surnames = ["Singh", "Sharma", "Khan", "Gill", "Grewal"];
+            
+            for(let i=0; i<5; i++) {
+                const pLat = lastLat + (Math.random() - 0.5) * 0.02;
+                const pLon = lastLon + (Math.random() - 0.5) * 0.02;
+                const pFullTitle = `${names[rel]} ${surnames[i]}`;
+
+                // Create custom marker
+                const m = L.marker([pLat, pLon], {
+                    icon: L.divIcon({
+                        className: 'p-pin',
+                        html: `<div style="background:#2ecc71; color:white; padding:5px 12px; border-radius:20px; border:2px solid white; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+                                🚩 ${pFullTitle}
+                               </div>`,
+                        iconSize: [110, 30]
+                    })
+                }).addTo(markersLayer);
+
+                // --- ATTACH CLICK EVENT TO MARKER ---
+                m.on('click', function() {
+                    selectedProvider = pFullTitle;
+                    document.getElementById('statusText').innerHTML = `✅ Selected: <b style="color:#2ecc71">${pFullTitle}</b>`;
+                    this.bindPopup(`<b>${pFullTitle} Selected</b><br>Proceed to confirm booking.`).openPopup();
+                });
+            }
+        }
+    }
+
+    // --- 3. Final Booking ---
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        if (!selectedProvider) {
+            alert("❌ Please click on a provider label on the map to select them!");
+            return;
+        }
+
+        const btn = document.getElementById("submitBtn");
+        btn.innerHTML = 'Booking... <i class="fa-solid fa-spinner fa-spin"></i>';
+        btn.disabled = true;
+
+        const bookingData = {
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            address: document.getElementById('address').value,
+            religion: document.getElementById('religion').value,
+            provider: selectedProvider,
+            date: document.getElementById('date').value,
+            time: document.getElementById('time').value,
+            timestamp: new Date()
+        };
+
+        try {
+            await addDoc(collection(db, "bookings"), bookingData);
+            
+            // Generate WhatsApp Text
+            const waText = `*Booking Confirmed!*%0A%0A👤 Customer: ${bookingData.name}%0A🙏 Service: ${bookingData.religion}%0A👳 Selected: ${bookingData.provider}%0A📍 Location: ${bookingData.address}`;
+            window.open(`https://wa.me/${bookingData.phone}?text=${waText}`, '_blank');
+
+            alert(`Success! ${selectedProvider} has been booked.`);
+            window.location.reload();
+        } catch (err) {
+            alert("Error: " + err.message);
+            btn.disabled = false;
+            btn.innerText = "Confirm Booking";
+        }
+    });
+</script>

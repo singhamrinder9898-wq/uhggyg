@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity | Divine Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ffcc80;
+            --accent: #f39c12;
+            --bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 50px; display: flex; align-items: center; gap: 10px; }
+        
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-links li { margin-bottom: 15px; }
+        .nav-links a { 
+            text-decoration: none; color: #94a3b8; display: flex; align-items: center; gap: 15px; 
+            padding: 12px 15px; border-radius: 12px; transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255, 204, 128, 0.1); color: var(--primary); }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 40px; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .profile-icon { background: var(--card-bg); padding: 10px 20px; border-radius: 50px; border: 1px solid var(--glass-border); }
+
+        /* --- Cards --- */
+        .welcome-hero {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.2), rgba(15, 23, 42, 0));
+            padding: 40px; border-radius: 24px; border: 1px solid var(--glass-border);
+            margin-bottom: 30px; position: relative; overflow: hidden;
+        }
+        .welcome-hero h1 { font-size: 32px; margin-bottom: 10px; }
+        .welcome-hero span { color: var(--primary); }
+        .welcome-hero::after {
+            content: '\f672'; font-family: "Font Awesome 6 Free"; font-weight: 900;
+            position: absolute; right: -20px; bottom: -20px; font-size: 150px; opacity: 0.05; color: #fff;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .stat-box { 
+            background: var(--card-bg); padding: 30px; border-radius: 20px; 
+            border: 1px solid var(--glass-border); transition: 0.4s ease;
+        }
+        .stat-box:hover { transform: translateY(-10px); background: rgba(255, 255, 255, 0.06); border-color: var(--primary); }
+        .stat-box i { font-size: 30px; color: var(--primary); margin-bottom: 15px; }
+        .stat-box h3 { font-size: 28px; margin-bottom: 5px; }
+        .stat-box p { color: #94a3b8; font-size: 14px; }
+
+        .logout-btn { 
+            background: rgba(231, 76, 60, 0.1); color: #ff7675; border: 1px solid rgba(231, 76, 60, 0.2); 
+            padding: 12px; border-radius: 12px; cursor: pointer; margin-top: auto; font-weight: 600;
+        }
+        .logout-btn:hover { background: #e74c3c; color: white; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .stat-box, .welcome-hero { animation: fadeIn 0.8s ease forwards; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo"><i class="fa-solid fa-hands-praying"></i> Unity</div>
+    <ul class="nav-links">
+        <li><a href="#" class="active"><i class="fa-solid fa-house"></i> Overview</a></li>
+        <li><a href="#"><i class="fa-solid fa-calendar-check"></i> Bookings</a></li>
+        <li><a href="#"><i class="fa-solid fa-user-gear"></i> Profile Settings</a></li>
+        <li><a href="#"><i class="fa-solid fa-wallet"></i> Earnings</a></li>
+    </ul>
+    <button class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+</aside>
+
+<main class="main-content">
+    <header>
+        <div>
+            <h2>Dashboard</h2>
+            <p style="color: #64748b;">Manage your religious services</p>
+        </div>
+        <div class="profile-icon">
+            <i class="fa-solid fa-circle-user"></i> <span id="userEmail">Loading...</span>
+        </div>
+    </header>
+
+    <section class="welcome-hero">
+        <h1>Peace be with you, <span id="dispName">Provider</span>!</h1>
+        <p>You have 0 pending service requests today. Stay blessed.</p>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-box" style="animation-delay: 0.1s;">
+            <i class="fa-solid fa-users"></i>
+            <h3>0</h3>
+            <p>Total Devotees</p>
+        </div>
+        <div class="stat-box" style="animation-delay: 0.2s;">
+            <i class="fa-solid fa-star"></i>
+            <h3>5.0</h3>
+            <p>Service Rating</p>
+        </div>
+        <div class="stat-box" style="animation-delay: 0.3s;">
+            <i class="fa-solid fa-circle-check"></i>
+            <h3>Active</h3>
+            <p>Profile Status</p>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9NfLtEkv8hEEpE2fQLqvd3Gyx-6DA4QU",
+        authDomain: "religious-booking.firebaseapp.com",
+        projectId: "religious-booking",
+        storageBucket: "religious-booking.firebasestorage.app",
+        messagingSenderId: "933221178671",
+        appId: "1:933221178671:web:e1ba4f5a33d81df61f15da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            document.getElementById("dispName").innerText = localStorage.getItem("providerName") || "Provider";
+            document.getElementById("userEmail").innerText = user.email;
+        } else {
+            window.location.href = "provider-login.html";
+        }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        signOut(auth).then(() => {
+            localStorage.clear();
+            window.location.href = "provider-login.html";
+        });
+    });
+</script>
+</body>
+</html>
